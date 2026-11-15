@@ -89,6 +89,23 @@ For prompts to try, see [[OpenClaw examples|OpenClaw-Examples]].
 
 OpenClaw inside a sandbox (WSL on Windows, Docker on a Mac). It cannot see your files or programs. Skills and MCP servers added through PockPock are not available inside it.
 
+## Timing
+
+Every reply shows where its time went, to a tenth of a second:
+
+- **While it runs:** a counter next to the model name, in the **Thinking** indicator, and on the current step.
+- **Steps:** each finished step shows how long it took, and the summary shows the total ("Worked through 21 steps in 1 min 18.1 s"). A step that waited for your approval includes that wait.
+- **Plan card:** how long planning took ("planned in 10.6 s").
+- **Under the reply:** a breakdown, for example *Planning 10.6 s · Waiting for you 27.5 s · Working 40.1 s · Total 1 min 18.1 s*.
+
+| Mode | Breakdown |
+|---|---|
+| Chat | **Thinking** (until the first word), **Writing**, **Total** |
+| PockPock Agent | **Planning** (until the plan card), **Waiting for you**, **Working**, **Total** |
+| OpenClaw, NemoClaw | **Thinking** (until the first output), **Waiting for you**, **Working**, **Total** |
+
+**Waiting for you** is the time the plan card and approval cards waited for your click; it is not counted as the model's time. Times are measured in the app, so they include loading the model: the first message after a model was unloaded shows a longer **Thinking** time.
+
 ## Approvals
 
 Approval cards show the exact command, file path and diff, or web address, with **Allow once** and **Deny**.
