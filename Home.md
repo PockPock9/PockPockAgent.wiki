@@ -47,6 +47,7 @@ More in [[Architecture]].
 
 - [[Installation]]: download, what setup installs, requirements, first launch on a Mac.
 - [[Using PockPock Agent|Using-PockPock-Agent]]: modes, approvals, permissions, files, terminal, skills and MCP servers.
+- [[OpenClaw examples|OpenClaw-Examples]]: prompts to try with the OpenClaw engine.
 - [[Services]]: what runs in the background and how to control it.
 - [[Troubleshooting]]: common problems and fixes.
 - [[Architecture]]: how the pieces fit together.

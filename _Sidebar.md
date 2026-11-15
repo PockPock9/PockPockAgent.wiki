@@ -3,6 +3,7 @@
 - [[Home]]
 - [[Installation]]
 - [[Using PockPock Agent|Using-PockPock-Agent]]
+- [[OpenClaw examples|OpenClaw-Examples]]
 - [[Services]]
 - [[Troubleshooting]]
 

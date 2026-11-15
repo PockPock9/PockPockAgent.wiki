@@ -73,7 +73,7 @@ An agent that runs directly on your computer, with no sandbox.
 
 ![OpenClaw asking before it runs a command](images/openclaw-approval.png)
 
- Its permission picker sets what it may do without asking:
+Its permission picker sets what it may do without asking:
 
 | Permission | Behaviour |
 |---|---|
@@ -82,6 +82,8 @@ An agent that runs directly on your computer, with no sandbox.
 | Full access | Everything runs without asking (shown in amber) |
 
 Unknown tools always ask. The permission is enforced by the PockPock permission plugin inside OpenClaw.
+
+For prompts to try, see [[OpenClaw examples|OpenClaw-Examples]].
 
 ### NemoClaw
 
