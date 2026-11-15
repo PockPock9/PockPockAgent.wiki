@@ -10,35 +10,64 @@
 | Disk | 20 GB free | 30 GB free with NemoClaw |
 | Internet | during setup only | |
 
-## 1. Install the app
+## 1. Download and install the app
 
-Download the installer from the [Releases](../releases) page or from the latest **Desktop installers** run on the [Actions](../actions) tab.
+| Your computer | Download |
+|---|---|
+| Windows 10 or 11 (64-bit) | [PockPock-Agent-Setup.exe](https://github.com/PockPock9/PockPockAgent/releases/latest/download/PockPock-Agent-Setup.exe) |
+| Mac with Apple silicon (M1 or newer) | [PockPock-Agent-mac-arm64.dmg](https://github.com/PockPock9/PockPockAgent/releases/latest/download/PockPock-Agent-mac-arm64.dmg) |
+| Mac with an Intel processor | [PockPock-Agent-mac-x64.dmg](https://github.com/PockPock9/PockPockAgent/releases/latest/download/PockPock-Agent-mac-x64.dmg) |
 
-**Windows:** run `PockPock-Agent-Setup-<version>.exe`. It installs for your user only (no administrator rights), adds Desktop and Start-menu shortcuts, and opens the app. The installer is not code-signed yet, so SmartScreen may warn: choose **More info → Run anyway**.
+These links always download the newest version. Older versions are on the [Releases](https://github.com/PockPock9/PockPockAgent/releases) page.
 
-**Mac:** download `PockPock-Agent-<version>-mac-arm64.dmg` (Apple silicon: M1 or newer) or `-mac-x64.dmg` (Intel). Open it and drag **PockPock Agent** to **Applications**. The app is not notarized by Apple yet, so the first time:
+**Windows:** open `PockPock-Agent-Setup.exe`. PockPock installs for your user only (no administrator rights), adds Desktop and Start-menu shortcuts, and opens by itself.
+
+PockPock is not code-signed yet, so Windows may show a blue **"Windows protected your PC"** window. This is Windows being careful with a new program it does not know yet:
+
+1. Press **More info**.
+2. Press **Run anyway**.
+
+**Mac:** open the downloaded file and drag **PockPock Agent** to **Applications**. The app is not notarized by Apple yet, so the first time:
 
 1. Open PockPock Agent. macOS says it cannot verify the developer; press **Done**.
 2. Open **System Settings → Privacy & Security**, scroll down, and press **Open Anyway** next to PockPock Agent.
 3. Confirm. Later launches open normally.
 
-## 2. Run Setup
+## 2. Press "Set up PockPock"
 
-On first launch the app opens **Setup**. Tick what you want and press **Install**. Setup installs every prerequisite itself; you do not need to install Python, Node.js or anything else first.
+On first launch PockPock shows what it will install and one button: **Set up PockPock**. Press it. Setup installs every prerequisite itself; you do not need to install Python, Node.js or anything else first.
+
+![The welcome screen: what setup will do, this computer, the AI model, the download and the free space](images/setup-welcome.png)
+
+*This example is from a PC that already had the model, so it shows a small download. On a new computer the download is about 7 to 10 GB.*
+
+Setup:
+
+- **Checks your computer** and picks an AI model that runs well on it: `qwen3.5:9b` with an NVIDIA graphics card of 8 GB or more or an Apple silicon Mac with 16 GB or more, otherwise the smaller `qwen3.5:4b`. A model you already have is kept.
+- **Checks the free disk space** before downloading anything, and tells you how much to free up if there is not enough.
+- **Installs** PockPock's services and a private browser for agent tasks, Ollama with the AI model, and the OpenClaw agent.
+- **Keeps your computer awake** while it runs, so a long download is not cut off. You can keep using the computer.
+- **Checks that everything works** at the end (see below).
+
+It usually takes 10 to 60 minutes, depending on your internet connection.
+
+### Customize
+
+**Customize** shows every component and lets you choose the AI model yourself:
 
 | Component | What it installs | Download |
 |---|---|---|
 | PockPock backend (always) | Python 3.12, the PockPock services, an isolated Chromium for agent web tasks | about 600–700 MB |
-| Ollama and models | Ollama, `qwen3.5:9b` (default model) and `qwen2.5:1.5b` (the Smart Router's classifier) | about 8 GB |
+| Ollama and models | Ollama, the AI model (`qwen3.5:4b` about 3.4 GB, `qwen3.5:9b` about 6.6 GB, or `qwen3.5:27b` about 17 GB) and `qwen2.5:1.5b` (the Smart Router's classifier, about 1 GB) | about 5 to 19 GB |
 | OpenClaw engine | Node.js if needed, OpenClaw, the PockPock permission plugin, and the OpenClaw skills you keep ticked | about 400 MB |
-| NemoClaw engine | Windows: WSL with Ubuntu, Docker Desktop and a NemoClaw sandbox. Mac (Apple silicon): Apple's Command Line Tools, Docker Desktop and a NemoClaw sandbox | about 8 GB |
+| NemoClaw engine (not installed unless you tick it) | Windows: WSL with Ubuntu, Docker Desktop and a NemoClaw sandbox. Mac (Apple silicon): Apple's Command Line Tools, Docker Desktop and a NemoClaw sandbox | about 8 GB |
 
-What setup may ask you for:
+![Customize: components and the AI model choice](images/setup-customize.png)
 
-- **Windows:** NemoClaw needs administrator approval, may need a Windows restart, and asks you to create an Ubuntu username once.
-- **Mac:** nothing for the backend, Ollama or OpenClaw: they install into your user folders, without a password and without Homebrew. NemoClaw asks for your password once (to install Docker Desktop) and may ask you to install the Command Line Tools.
+NemoClaw is the only component that asks you for anything:
 
-![Setup: choose what to install](images/setup-choose.png)
+- **Windows:** administrator approval, possibly a Windows restart, and an Ubuntu username you create once.
+- **Mac:** your password once (to install Docker Desktop), and possibly Apple's Command Line Tools.
 
 If setup stops for a restart or a step you must finish, it remembers where it was: reopen the app or press **Continue setup**.
 
