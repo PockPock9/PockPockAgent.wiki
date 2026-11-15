@@ -86,6 +86,16 @@ Only when every check passes does setup say **PockPock is ready**.
 
  If something fails, it names the service; open **Services** to read its log, then press **Try again**.
 
+## Updates
+
+**Windows:** PockPock updates itself. It checks for a new version shortly after it opens and every few hours, downloads it in the background, and shows **Restart to update** in the status bar when it is ready. Press it, or just quit PockPock: the update installs then. Your chats, settings and models are kept. To choose when updates download, switch off **Settings → Updates → Download updates automatically**; PockPock then asks first.
+
+**Mac:** PockPock tells you when a new version is available (**Settings → Updates**). Press **Open download page**, download the new file and install it like the first time; your chats and settings are kept. Automatic installs on a Mac need an Apple-signed app, which PockPock is not yet.
+
+The first start after an update may take a little longer while PockPock updates its services.
+
+Version 0.1.0 cannot update itself: download the newest version once from the link above, and later versions update automatically.
+
 ## Repair or add components later
 
 **Settings → Run setup** opens Setup again. Anything already installed is checked and skipped, so running it again repairs a broken install.
