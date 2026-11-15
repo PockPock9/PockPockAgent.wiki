@@ -1,0 +1,43 @@
+# Architecture
+
+PockPock is local-first: the desktop app, its services and the models all run on one computer and talk over loopback (`127.0.0.1`). Internal service calls require a per-install token.
+
+```text
+PockPock Agent (Electron)
+  main process ─ starts and watches services, runs Setup, serves the UI, forwards /api
+  renderer     ─ React UI, sandboxed, talks only to /api and a small preload bridge
+        │
+        ▼  http://127.0.0.1:<app port>/api  →  gateway :8766
+PockPock gateway (FastAPI)
+  chat + Smart Router ─────────────► Ollama :11434
+  agent runs (agent_core) ─► planner :8771, validator :8772, run store :8773, browser automation :8774
+  OpenClaw bridge ─────────────────► OpenClaw gateway :18810 (+ PockPock permission plugin)
+  NemoClaw bridge ─────────────────► nemoclaw CLI (WSL on Windows, bash on macOS) → sandbox :18789
+```
+
+## Main modules
+
+| Module | Responsibility |
+|---|---|
+| `desktop/electron/main.cjs` | Window, IPC surface (every handler checks the caller), quit behaviour, macOS menu |
+| `desktop/electron/services.cjs`, `platform.cjs`, `paths.cjs` | Start/stop/health of every service; per-system process control; where tools and data live |
+| `desktop/electron/setup.cjs`, `setup-win.cjs`, `setup-mac.cjs` | First-run setup, installers per system, final service check |
+| `desktop/src/` | The React interface |
+| `backend/scripts/pockpock_server.py` | The gateway: HTTP API, chat, local request policy |
+| `backend/scripts/smart_router.py` | Model choice per request |
+| `backend/projects/agent_core/` | The PockPock Agent loop |
+| `backend/projects/agent_tools/` | Agent tools with schemas, permissions and tests |
+| `backend/projects/planner/`, `validator/`, `run_store/`, `browser_automation/` | The separate backend services |
+| `backend/projects/openclaw_bridge/`, `nemoclaw_bridge/` | Bridges to the two OpenClaw engines |
+| `backend/projects/agent_extensions/` | Skills and MCP servers from a link, with approval |
+| `backend/projects/model_router/` | Provider-neutral model calls (Ollama today) |
+
+## Key decisions
+
+- **The app supervises the services.** Each service can be started, stopped and inspected on its own, and they start with the app. `backend/scripts/pockpock.py start` remains for headless and CI use; both use the same ports, token and logs.
+- **Setup runs inside the app, not in the installer.** Multi-gigabyte downloads, permission prompts, restarts and progress are easier to show and resume there; the installer stays small and needs no administrator rights.
+- **Setup ends with a real check.** An install can succeed while the service still fails; setup starts and checks every service so problems show up during setup, not on the first message.
+- **On macOS, PockPock installs its own Python (via uv) and Node.js.** No Homebrew or password needed, and the user's own installs are untouched. An existing Python 3.12 or Node.js 22+ is reused.
+- **OpenClaw permissions are enforced by a plugin inside OpenClaw**, because PockPock cannot intercept tool calls from outside the agent loop.
+
+The full architecture document is [`docs/ARCHITECTURE.md`](../blob/main/docs/ARCHITECTURE.md); feature pages are indexed in [`docs/FEATURES.md`](../blob/main/docs/FEATURES.md).
