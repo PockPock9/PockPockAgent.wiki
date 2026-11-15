@@ -38,6 +38,8 @@ What setup may ask you for:
 - **Windows:** NemoClaw needs administrator approval, may need a Windows restart, and asks you to create an Ubuntu username once.
 - **Mac:** nothing for the backend, Ollama or OpenClaw: they install into your user folders, without a password and without Homebrew. NemoClaw asks for your password once (to install Docker Desktop) and may ask you to install the Command Line Tools.
 
+![Setup: choose what to install](images/setup-choose.png)
+
 If setup stops for a restart or a step you must finish, it remembers where it was: reopen the app or press **Continue setup**.
 
 ## 3. The final check
@@ -49,7 +51,11 @@ When the installs finish, setup starts every service and checks it:
 - the PockPock API responds;
 - OpenClaw and NemoClaw (if installed) are listening.
 
-Only when every check passes does setup say **PockPock is ready**. If something fails, it names the service; open **Services** to read its log, then press **Try again**.
+Only when every check passes does setup say **PockPock is ready**.
+
+![Setup finished: every service running and checked](images/setup-done.png)
+
+ If something fails, it names the service; open **Services** to read its log, then press **Try again**.
 
 ## Repair or add components later
 

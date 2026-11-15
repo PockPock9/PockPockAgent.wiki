@@ -4,6 +4,8 @@ PockPock Agent is a local-first AI agent desktop app for **Windows** and **macOS
 
 It is laid out like a code-editor agent: chats on the left, the conversation in the middle, the open folder's files on the right, and a terminal at the bottom.
 
+![The PockPock Agent window: chats, conversation, files and status bar](images/home.png)
+
 ## What you can do with it
 
 | Mode | What it does |
@@ -14,6 +16,32 @@ It is laid out like a code-editor agent: chats on the left, the conversation in 
 | **NemoClaw** | OpenClaw inside a sandbox, so it cannot touch your computer. |
 
 Every action that changes something shows an approval card with **Allow once** or **Deny** first, unless you chose a permission mode that allows it.
+
+## How it fits together
+
+The app starts and watches every service; the interface talks only to the PockPock gateway, which reaches the models and the agent engines. Everything listens on `127.0.0.1` only.
+
+```mermaid
+flowchart LR
+  subgraph app["PockPock Agent desktop app"]
+    ui["Interface<br/>(React, sandboxed)"]
+    main["Main process<br/>runs Setup; starts, stops<br/>and checks services"]
+  end
+  ui -- "/api" --> gw["PockPock gateway<br/>:8766"]
+  main -. supervises .-> gw
+  gw -- "chat + Smart Router" --> ollama[("Ollama :11434<br/>local models")]
+  gw -- "PockPock Agent runs" --> planner["Planner :8771"]
+  gw --> validator["Validator :8772"]
+  gw --> runstore["Run store :8773"]
+  gw --> browser["Browser automation :8774<br/>isolated Chromium"]
+  gw -- "OpenClaw bridge" --> openclaw["OpenClaw gateway :18810<br/>+ permission plugin"]
+  gw -- "NemoClaw bridge" --> nemoclaw["NemoClaw sandbox :18789<br/>WSL / Docker"]
+  planner --> ollama
+  openclaw --> ollama
+  nemoclaw --> ollama
+```
+
+More in [[Architecture]].
 
 ## Start here
 

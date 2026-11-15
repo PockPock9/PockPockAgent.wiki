@@ -23,6 +23,38 @@ A direct answer with no tools. **Smart route** lets the Smart Router choose a mo
 2. **Approve and run**, **Edit plan**, or **Decline**. Nothing runs before you approve.
 3. The agent works in a task folder: the folder you opened, or a new temporary one. You see each step, files it changed, sources it read, and files it produced.
 
+How a task runs:
+
+```mermaid
+flowchart TD
+  ask["You describe a task"] --> plan["Planner writes a plan, success checks<br/>and the files it will deliver"]
+  plan --> review["Reviewer checks the plan"]
+  review --> you{"You review the plan"}
+  you -- "Decline" --> stop["Nothing runs"]
+  you -- "Edit plan" --> edit["You change the plan"] --> you
+  you -- "Approve and run" --> work["Agent works in the task folder<br/>with its tools"]
+  work --> change{"Does a change need approval?"}
+  change -- "No: allowed by the permission mode" --> apply["Change applied"]
+  change -- "Yes" --> card{"Allow once or Deny"}
+  card -- "Allow once" --> apply
+  card -- "Deny" --> skip["Change skipped and reported"] --> work
+  apply --> check["Validator checks the workspace<br/>and the success checks"]
+  check -- "Issues found" --> work
+  check -- "Passes" --> done["Result: changed files, sources<br/>and delivered files"]
+```
+
+**1. Review the plan.** The plan card shows the steps, success checks, delivered files, task folder and the reviewer's verdict.
+
+![Plan card with Approve and run, Edit plan and Decline](images/agent-plan.png)
+
+**2. Approve changes.** With **Auto-review**, each file change shows its diff first.
+
+![Approval card showing the diff of a new file](images/agent-approval.png)
+
+**3. Check the result.** The agent validates its work and lists what it changed and delivered.
+
+![Finished task with validation results and the changed file](images/agent-done.png)
+
 Permissions:
 
 | Permission | What the agent may do |
@@ -37,7 +69,11 @@ Large models are slow when they do not fit in video memory: `qwen3.5:27b` on a 1
 
 ### OpenClaw
 
-An agent that runs directly on your computer, with no sandbox. Its permission picker sets what it may do without asking:
+An agent that runs directly on your computer, with no sandbox.
+
+![OpenClaw asking before it runs a command](images/openclaw-approval.png)
+
+ Its permission picker sets what it may do without asking:
 
 | Permission | Behaviour |
 |---|---|

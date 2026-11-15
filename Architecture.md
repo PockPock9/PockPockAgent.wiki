@@ -2,17 +2,24 @@
 
 PockPock is local-first: the desktop app, its services and the models all run on one computer and talk over loopback (`127.0.0.1`). Internal service calls require a per-install token.
 
-```text
-PockPock Agent (Electron)
-  main process ─ starts and watches services, runs Setup, serves the UI, forwards /api
-  renderer     ─ React UI, sandboxed, talks only to /api and a small preload bridge
-        │
-        ▼  http://127.0.0.1:<app port>/api  →  gateway :8766
-PockPock gateway (FastAPI)
-  chat + Smart Router ─────────────► Ollama :11434
-  agent runs (agent_core) ─► planner :8771, validator :8772, run store :8773, browser automation :8774
-  OpenClaw bridge ─────────────────► OpenClaw gateway :18810 (+ PockPock permission plugin)
-  NemoClaw bridge ─────────────────► nemoclaw CLI (WSL on Windows, bash on macOS) → sandbox :18789
+```mermaid
+flowchart LR
+  subgraph app["PockPock Agent desktop app"]
+    ui["Interface<br/>(React, sandboxed)"]
+    main["Main process<br/>runs Setup; starts, stops<br/>and checks services"]
+  end
+  ui -- "/api" --> gw["PockPock gateway<br/>:8766"]
+  main -. supervises .-> gw
+  gw -- "chat + Smart Router" --> ollama[("Ollama :11434<br/>local models")]
+  gw -- "PockPock Agent runs" --> planner["Planner :8771"]
+  gw --> validator["Validator :8772"]
+  gw --> runstore["Run store :8773"]
+  gw --> browser["Browser automation :8774<br/>isolated Chromium"]
+  gw -- "OpenClaw bridge" --> openclaw["OpenClaw gateway :18810<br/>+ permission plugin"]
+  gw -- "NemoClaw bridge" --> nemoclaw["NemoClaw sandbox :18789<br/>WSL / Docker"]
+  planner --> ollama
+  openclaw --> ollama
+  nemoclaw --> ollama
 ```
 
 ## Main modules

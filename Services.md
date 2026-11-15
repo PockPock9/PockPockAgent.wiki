@@ -13,6 +13,8 @@ PockPock Agent starts and supervises everything it needs. All services listen on
 | OpenClaw gateway | 18810 | The OpenClaw engine (optional) |
 | NemoClaw sandbox | 18789 | The NemoClaw engine (optional) |
 
+![The Services page with all eight services running](images/services.png)
+
 ## Startup
 
 When the app opens it checks every service and starts the missing ones in order: Ollama; then the planner, validator, run store and browser automation together; then the gateway, OpenClaw and NemoClaw. Services that are already running are adopted, not restarted. No model is loaded until a message needs one.
