@@ -1,3 +1,5 @@
+<img src="images/pockpock-icon.png" width="40" height="40" alt="">
+
 **PockPock Agent**
 
 - [[Home]]

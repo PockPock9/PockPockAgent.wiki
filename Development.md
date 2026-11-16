@@ -47,7 +47,10 @@ In a VS Code terminal, `ELECTRON_RUN_AS_NODE` is set and makes Electron behave l
 cd desktop
 npm run typecheck
 npm run build
+npm run check:contrast                         # WCAG AA contrast for every theme
 ```
+
+Colours are theme tokens in `desktop/src/styles.css`; components never use literal colours. The design system (`design-system/pockpock-desktop.md`) has the tokens per theme, the brand mark and app icon rules, the measured contrast and how to add a theme. Brand files (marks, icon, palette) are in `design-system/brand/`; `desktop/scripts/make_icon.py` regenerates the icons.
 
 UI changes are checked by driving the real app with Playwright's Electron driver, using `POCKPOCK_DESKTOP_USER_DATA` pointed at a temporary folder so real chats are untouched (see `AGENTS.md`).
 

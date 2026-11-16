@@ -1,3 +1,5 @@
+<p align="center"><img src="images/pockpock-icon.png" width="96" height="96" alt=""></p>
+
 # PockPock Agent
 
 PockPock Agent is a local-first AI agent desktop app for **Windows** and **macOS**. Everything runs on your own computer: the models (through [Ollama](https://ollama.com)), the agents, and every service they need. Nothing is sent to a cloud model.
@@ -16,6 +18,14 @@ It is laid out like a code-editor agent: chats on the left, the conversation in 
 | **NemoClaw** | OpenClaw inside a sandbox, so it cannot touch your computer. |
 
 Every action that changes something shows an approval card with **Allow once** or **Deny** first, unless you chose a permission mode that allows it.
+
+## The look
+
+The PockPock mark is a chicken foot whose centre toe is a lightning bolt. It sits in the title bar, and while an agent thinks, plans or runs a tool its bolt pulses next to what the agent is doing, with a running timer.
+
+Pick a theme in **Settings → Theme**: **PockPock Dark** (the default), **Volt** and **Storm** in the brand's colours, **Feather** for light mode, or **System** to follow your computer. Every theme meets WCAG AA contrast. More in [[Using PockPock Agent|Using-PockPock-Agent#themes]].
+
+![The same plan review in PockPock Dark, Volt, Storm and Feather](images/themes.png)
 
 ## How it fits together
 

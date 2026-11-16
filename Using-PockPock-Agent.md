@@ -93,7 +93,9 @@ OpenClaw inside a sandbox (WSL on Windows, Docker on a Mac). It cannot see your 
 
 Every reply shows where its time went, to a tenth of a second:
 
-- **While it runs:** a counter next to the model name, in the **Thinking** indicator, and on the current step.
+![Working: the bolt of the PockPock mark pulses next to "Planning and reviewing the task" with a timer, and a bar sweeps in the composer](images/working.png)
+
+- **While it runs:** a counter next to the model name, in the **Thinking** indicator, and on the current step. The bolt of the PockPock mark pulses next to what the agent is doing, and a thin bar sweeps across the top of the composer, so you can always tell it is working. With **reduce motion** on in your system settings, nothing moves and the text stays.
 - **Steps:** each finished step shows how long it took, and the summary shows the total ("Worked through 21 steps in 1 min 18.1 s"). A step that waited for your approval includes that wait.
 - **Plan card:** how long planning took ("planned in 10.6 s").
 - **Under the reply:** a breakdown, for example *Planning 10.6 s · Waiting for you 27.5 s · Working 40.1 s · Total 1 min 18.1 s*.
@@ -105,6 +107,24 @@ Every reply shows where its time went, to a tenth of a second:
 | OpenClaw, NemoClaw | **Thinking** (until the first output), **Waiting for you**, **Working**, **Total** |
 
 **Waiting for you** is the time the plan card and approval cards waited for your click; it is not counted as the model's time. Times are measured in the app, so they include loading the model: the first message after a model was unloaded shows a longer **Thinking** time.
+
+## Themes
+
+Open **Settings → Theme** and pick one. The change applies at once and PockPock opens in it next time.
+
+![Settings → Theme, with a colour preview for each theme](images/settings-theme.png)
+
+| Theme | Look |
+|---|---|
+| **PockPock Dark** | The default. Dark, with a violet accent. |
+| **Volt** | Ink-black surfaces with the brand's volt yellow. Yellow buttons have dark text. |
+| **Storm** | The same ink surfaces with the brand's storm violet. |
+| **Feather** | Light: warm white with ink text and storm violet. |
+| **System** | Feather when your computer is in light mode, PockPock Dark when it is in dark mode. Switches while the app is open. |
+
+Every theme meets WCAG AA contrast for text, buttons, borders, status colours, code, the terminal and the focus ring. Status is never shown by colour alone.
+
+![The same plan review in PockPock Dark, Volt, Storm and Feather](images/themes.png)
 
 ## Approvals
 

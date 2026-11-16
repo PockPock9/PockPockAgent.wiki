@@ -30,6 +30,7 @@ flowchart LR
 | `desktop/electron/services.cjs`, `platform.cjs`, `paths.cjs` | Start/stop/health of every service; per-system process control; where tools and data live |
 | `desktop/electron/setup.cjs`, `setup-win.cjs`, `setup-mac.cjs` | First-run setup, installers per system, final service check |
 | `desktop/src/` | The React interface |
+| `desktop/electron/themes.cjs`, `desktop/src/lib/theme.ts`, `desktop/public/theme-boot.js` | Themes: the saved theme colours the window and the page before the first paint; `theme:set` keeps the window chrome in step. Colours are tokens in `desktop/src/styles.css` |
 | `backend/scripts/pockpock_server.py` | The gateway: HTTP API, chat, local request policy |
 | `backend/scripts/smart_router.py` | Model choice per request |
 | `backend/projects/agent_core/` | The PockPock Agent loop |
