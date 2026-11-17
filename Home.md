@@ -58,6 +58,9 @@ More in [[Architecture]].
 - [[Installation]]: download, what setup installs, requirements, first launch on a Mac.
 - [[Using PockPock Agent|Using-PockPock-Agent]]: modes, approvals, permissions, files, terminal, skills and MCP servers.
 - [[OpenClaw examples|OpenClaw-Examples]]: prompts to try with the OpenClaw engine.
+- [[Connectors]]: connect GitHub, email, Telegram, Slack, Discord and Notion so the agent can use them.
+- [[Cloud models|Cloud-Models]]: use models from NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio.
+- [[Reports and Maintenance|Reports-and-Maintenance]]: report a reply that went wrong and let PockPock fix itself, with your approval.
 - [[Services]]: what runs in the background and how to control it.
 - [[Troubleshooting]]: common problems and fixes.
 - [[Architecture]]: how the pieces fit together.

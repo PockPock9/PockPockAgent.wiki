@@ -6,6 +6,9 @@
 - [[Installation]]
 - [[Using PockPock Agent|Using-PockPock-Agent]]
 - [[OpenClaw examples|OpenClaw-Examples]]
+- [[Connectors]]
+- [[Cloud models|Cloud-Models]]
+- [[Reports and Maintenance|Reports-and-Maintenance]]
 - [[Services]]
 - [[Troubleshooting]]
 

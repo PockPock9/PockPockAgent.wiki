@@ -146,7 +146,10 @@ Paste a GitHub link to a skill or an MCP server in the composer, or add it on th
 |---|---|
 | Browser recipes | Saved, versioned web workflows; each step asks for approval when it runs |
 | Activity | Which model handled each request and how long it took (no prompt text is stored) |
+| Connectors | Connect GitHub, email, Telegram, Slack, Discord and Notion (see [[Connectors]]) |
 | Models | Switch local models on or off |
+| Cloud models | Connect NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio (see [[Cloud models|Cloud-Models]]) |
+| Maintenance | Reports you saved with the **Report** button, and the Maintenance Manager (see [[Reports and Maintenance|Reports-and-Maintenance]]) |
 | Memory | Review and delete learned preferences |
 | Research | Allow or block agent access to named public websites |
 | Services | Start, stop and inspect every background service (see [[Services]]) |
