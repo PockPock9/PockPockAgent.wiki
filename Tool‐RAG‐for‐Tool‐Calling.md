@@ -128,3 +128,133 @@ Every retriever: Recall@10 < 52%, Completeness@10 (all target tools in top-10) <
 - **Open-source tool-RAG implementations worth copying:** `langgraph-bigtool` (pattern reference); **mcp-tool-rag** (https://glama.ai/mcp/servers/rafae-gill/mcp-tool-rag/tree — permission-first hybrid retrieval, honest eval, *not production-hardened*); **graph-tool-call** (https://glama.ai/mcp/servers/SonAIengine/graph-tool-call — hybrid BM25+graph+embedding, `search_tools`/`get_tool_schema` MCP gateway; vendor-style claims of "12% → 82% accuracy, 79% fewer tokens" are the author's own regression suite, not an independent benchmark); **ToolRAG** (https://github.com/antl3x/ToolRAG) and **MCP-Zero** (https://github.com/xfey/MCP-Zero) — listed in agent-harness surveys, not independently evaluated here. **ToolGen** (ICLR 2025, https://github.com/Reason-Wang/ToolGen) is the research frontier: retrieval + invocation in one generative step over 47k+ tools — interesting, not yet a drop-in.
 
 ## Practical design for this app
+
+**Recommended architecture (build in this order):**
+
+```
+User request
+  │  ① Deterministic router (keyword/regex/intent rules from registry; high-confidence only)
+  │     └─ hit → pinned tool(s), skip to executor
+  │  ② Hybrid retrieval (BM25 + dense over tool docs) → top 20–30
+  │  ③ Rerank: cross-encoder or tiny classifier (or LLM-judge only if model is strong)
+  │     └─ top 5–8 tools (+ always-on core tools: e.g. search/read/exec — max ~10 in context)
+  │  ④ Planner LLM (Qwen3/Qwen3.5 via Ollama) sees ONLY those schemas + 1–3 examples each
+  │  ⑤ Executor: validate args (Pydantic/JSON Schema) → run → on error, feed error back,
+  │     retry ≤2×; on repeated failure or "no suitable tool" signal → ⑥
+  │  ⑥ Fallback: widen retrieval (top 15, looser threshold, category browse via search_tools),
+  │     then escalate to user / larger model if configured
+  │  ⑦ Log every (query, retrieved, chosen, success/failure) → nightly: new examples,
+  │     description fixes, classifier retraining data
+```
+
+**Index build (offline, on tool-registry change):**
+
+- Source of truth: a tool registry (one YAML/JSON per tool: name, category, description, params, examples, errors, risk, MCP server). The registry *generates* both the runtime tool list and the index — never hand-maintain two copies.
+- Emit 3–5 docs per tool (identity / capability / examples / failures), embed with a **frozen** `nomic-embed-text-v2-moe` via Ollama `/api/embed`, store in **sqlite-vec** (plus a BM25 index — `rank-bm25` or SQLite FTS5 — in the same DB file). Rebuild is seconds at this scale; version the index by `(embedder model, registry hash)`.
+- Add dependency edges now (tool A output → tool B input) as registry metadata; you don't need graph traversal on day one, but Graph RAG-Tool Fusion shows it's the biggest win when tools chain.
+
+**Where it plugs in:** a `ToolRetriever` service in the FastAPI backend, called by the planner *before* each Ollama chat call (not by the model). The model also gets a `search_tools` escape-hatch tool for mid-task discovery. Per-mode tool subsets (OpenClaw modes) are a *filter* applied before retrieval, not a separate index.
+
+**Fallback when retrieval misses:** (a) widen k and lower the similarity threshold; (b) category browse — expose `list_tools_by_category` so the model can enumerate a category; (c) if the model's response indicates no suitable tool, re-retrieve with a model-rewritten query (ToolReAGt's iterative refinement, +8.9% retrieval accuracy); (d) log the miss — a miss the user corrects is your best training datum. Never silently answer without tools when the task needed one; surface "I couldn't find a tool for X" explicitly.
+
+**How to measure success (build the eval harness before the retrieval layer):**
+
+- **Tool-selection accuracy:** Recall@5 / Recall@10 on a held-out set of *real* user requests (≥100, written by humans, not by the LLM that writes your examples). Target: Recall@5 ≥ 95% at 40 tools (achievable — mcp-tool-rag hit 92% on a harder set; TinyAgent 99.8% with a classifier).
+- **Tokens per task:** schema tokens in context per turn; target −50–80% vs full-schema baseline.
+- **Task success rate:** end-to-end pass on a fixed task suite (your own τ-bench-style set); track separately from retrieval recall — ToolRet shows they diverge by ~10pp.
+- **Latency:** retrieval should be <50ms (in-process); measure it.
+- **Failure taxonomy:** log every miss as retrieval-miss / wrong-selection / bad-arguments / execution-error so you know which layer to fix.
+
+**Risks and failure modes:**
+
+| Risk | Likelihood / impact | Mitigation |
+|---|---|---|
+| Retrieval misses the right tool (silent) | High; the #1 failure mode in all papers | Widen-and-retry fallback; `search_tools` escape hatch; Recall@5 eval gate on every registry change |
+| Stale index (tool added/changed, index not rebuilt) | High in a desktop app with user-added MCP servers | Registry-hash versioning; rebuild on startup if hash changed; show index status in UI |
+| Examples that mislead | Medium; synthetic examples inflate evals ~10× and can teach wrong arguments | Examples only from verified successful traces; cap 1–3 per tool; A/B test example on/off |
+| Overlapping tools confuse selection | High below 50 tools | ToolScope-style merge/rename pass; distinct verbs in names; "when not to use" in descriptions |
+| Embedding model ≠ tool semantics | Medium (ToolRet: MTEB rank barely transfers) | Measure Recall@5 on your data for 2–3 embedders before committing; freeze the winner |
+| Small model never calls `search_tools` | Medium | Don't rely on it — do retrieval in the harness upfront; keep `search_tools` as backup only |
+| Constrained decoding conflicts with tools | Certain on Ollama (see above) | Validate args in harness; don't combine `tools` + `format` in one call |
+| Ungrounded self-correction loops | Medium; degrades accuracy, burns tokens | Retry only on external errors; cap 2; never let the model judge its own reasoning alone |
+| Permission / destructive-tool exposure | High if MCP servers are user-added | Filter by permission *before* ranking; risk-label tools; confirm destructive calls |
+
+**What NOT to do:** don't fine-tune a model before you have retrieval + evals (you'll bake in today's toolset); don't use dense-only retrieval; don't trust synthetic evals; don't ship Chroma as the store for a desktop app; don't put 40 schemas back in context "just in case" — that defeats the whole design.
+
+## Implementation status — PR #93 (merged 2026-11-17)
+
+The plan is implemented on branch `feat/tool-rag-local-efficiency` (PR [#93](https://github.com/PockPock9/PockPockAgent/pull/93), head `2a0c210`). It is **merged** (2026-11-17, squash merge; main head `2a0c210`).
+
+Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged.
+
+**What shipped (Tool-RAG Phases 1–4):**
+
+- `ToolRetriever` in the FastAPI backend (`backend/projects/agent_tools/tool_retriever.py`): hybrid BM25 + optional dense retrieval, progressive disclosure (top 8 full schemas by default), deterministic routing for high-confidence intents, always-on core tools. Flag `POCKPOCK_TOOL_RETRIEVAL_ENABLED` (default on).
+- **Permission/risk filtering before ranking** — risk comes from each tool contract's side effect, fail-closed to high; full-access tools are invisible to default-mode runs.
+- **`search_tools` escape-hatch tool** (registry now 15 tools): the model can discover tools mid-task; matches hydrate into the next turn (recorded as a `tool_search_hydration` event).
+- **Context compaction in the agent loop at 75% of a 32K window** — over-long tool outputs truncated at source, old results pruned to stubs, structured summary of the old portion. All thresholds named constants, env-overridable (`POCKPOCK_COMPACT_AT_FRACTION`, default 0.75).
+- **Eval harness** (`backend/scripts/evaluate_tool_retrieval.py`): 34 synthetic + **97 real requests** (89 verbatim from the 1,000-scenario set, 7 file-work, 1 skills/MCP), each traced in `backend/scripts/tool_retrieval_real_cases.md`.
+
+**Measured results (2026-11-18, keyword-only path — no embedding model installed):**
+
+| Measure | Plan target | Measured |
+|---|---|---|
+| Recall@5 (combined, 131 cases) | ≥ 95% | **0.992** |
+| Recall@5 (real-only, 97 cases) | ≥ 95% | **0.990** |
+| Recall@10 | — | **1.000** |
+| Schema tokens / turn | −50–80% | **~1,909 → ~1,227 (−36%)** |
+| Retrieval latency | < 50 ms | **mean ~0.44 ms** |
+
+The −36% token saving is below the plan's −50–80% target — because the registry has only 15 tools, so the full-schema baseline is already small; the saving grows as tools are added. The one real miss at @5 is scenarios-1000 #405 (a genuinely ambiguous single-page vs multi-page research request). Backend **334/334 tests pass** (re-run 2026-11-18); desktop **41/41 unit tests pass**. Full detail: `docs/features/tool-retrieval.md` in the repo.
+
+**Not verified live:**
+
+- **Dense path untested** — `nomic-embed-text-v2-moe` is not installed; its Ollama pull fails at the manifest fetch on this VM, so the eval runs keyword-only and no dense numbers exist yet.
+- **`search_tools` hydration and compaction in a real agent run** — a full agent run on this VM is blocked by the known planner-timeout bug (out of scope for this implementation); needs Kan's PC or that fix.
+- **CI status on the new commit was not checked.**
+
+## Could not verify
+
+- **Anthropic Tool Search accuracy/token numbers** (77k→8.7k; Opus 4 49→74%, Opus 4.5 79.5→88.1%): reported in Anthropic docs via secondary summaries; the primary Anthropic page was not fetched in full in this session. Treat as vendor measurement on Anthropic's own evals.
+- **The "3× tool-selection improvement" attributed to langgraph-bigtool**: originates from a social-media video, not a published benchmark; no benchmark data exists from the authors. Not used as evidence above.
+- **Perplexity 72% figure**: one team's report (three servers, 143k/200k tokens), widely requoted; no independent replication found.
+- **Qwen3.5 BFCL-V4 66.1 / TAU2 79.1**: maker-reported scores from Alibaba model cards (Octaneural summary); not independently reproduced here.
+- **Deterministic-routing throughput claims** (50–80% traffic, <8ms p95): practitioner blog claims only.
+- **No head-to-head benchmark of sqlite-vec vs LanceDB vs Chroma at 40-tool scale** exists — at this scale all are effectively instant; the choice is about persistence, hybrid search, and packaging, not speed.
+- **OpenClaw's current built-in tool handling**: no evidence found of a native tool-RAG/retrieval layer in OpenClaw core as of Nov 2026; the CLI/`TOOLS.md` pattern is community practice, not a framework feature. Verify against the OpenClaw version you pin.
+
+## Sources
+
+- ToolRet (ACL 2025): https://arxiv.org/abs/2503.01763 · notes: https://en.papernotes.org/ACL2025/llm_evaluation/retrieval_models_arent_tool-savvy_benchmarking_tool_retrieval_for_large_language/ · code: https://github.com/shizhl/Tool-Retrieval-Benchmark
+- BFCL: https://gorilla.cs.berkeley.edu/leaderboard · paper: https://proceedings.mlr.press/v267/patil25a.html · tracker: https://www.llmreference.com/benchmark/bfcl
+- ToolBench/ToolLLM: https://github.com/muhammadsaqlainaslam/my-llm-wiki/blob/HEAD/wiki/ToolLLM.md · arXiv:2307.16789
+- Seal-Tools: https://www.alphaxiv.org/benchmarks/soochow-university/seal-tools · https://github.com/fairyshine/Seal-Tools
+- ToolScope (ACL 2026): https://worker-throbbing-queen-a5b0.fuxxaway.workers.dev:443/https/aclanthology.org/2026.acl-long.1573.pdf · arXiv:2510.20036
+- Graph RAG-Tool Fusion: https://arxiv.org/pdf/2502.07223
+- ToolReAGt: https://pub-fad10fba280c45dba0823fd585acc08c.r2.dev/pdf/doi-10.18653-v1-2025.knowllm-1.7.pdf?v=1789076633
+- TinyAgent: https://arxiv.org/html/2409.00608v3 · https://github.com/SqueezeAILab/TinyAgent
+- TinyLLM: https://arxiv.org/pdf/2511.22138v1
+- OPT-350M SFT (AAAI 2026): https://en.papernotes.org/AAAI2026/llm_reasoning/small_language_models_for_efficient_agentic_tool_calling_outperforming_large_mod/
+- Anthropic Code Execution with MCP: https://www.anthropic.com/research/code-execution-with-mcp
+- Anthropic Agent Skills: https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills
+- Anthropic Tool Search (secondary): https://www.sanity.work/glossary/deferred-mcp-tool-schema-loading · https://github.com/derob98/ailmanac/blob/HEAD/docs/claude-code/mcp-token-cost.mdx
+- Microsoft tool-space interference: https://www.microsoft.com/en-us/research/blog/tool-space-interference-in-the-mcp-era-designing-for-agent-compatibility-at-scale/
+- Context tax (Apideck/Perplexity): https://pengen.diewe.workers.dev/apideck/your-mcp-server-is-eating-your-context-window-theres-a-simpler-way-315b
+- langgraph-bigtool: https://github.com/langchain-ai/langgraph-bigtool · review: https://www.reviewramble.com/github-repos/langgraph-bigtool
+- Haystack SearchableToolset: https://docs.haystack.deepset.ai/docs/searchabletoolset
+- LlamaIndex tool retrieval: https://developers.llamaindex.ai/python/examples/agent/openai_agent_retrieval/
+- OpenClaw MCP: https://dev.to/ollieb89/how-openclaw-implements-mcp-for-multi-agent-orchestration-36hk · https://capodieci.medium.com/ai-agents-012-mcp-is-eating-your-agents-brain-why-openclaw-uses-clis-instead-of-schemas-a1eadc318c6e
+- Magentic-One: https://dev.to/alex_aslam/magentic-orchestration-explained-why-microsofts-pattern-outperforms-naive-supervisor-3dkn
+- mcp-tool-rag: https://glama.ai/mcp/servers/rafae-gill/mcp-tool-rag/tree
+- ToolSEE: https://www.preprints.org/manuscript/202512.1744
+- Online-Optimized RAG: https://www.alphaxiv.org/abs/2509.20415v2
+- RAG-Repair: https://www.alphaxiv.org/abs/2510.17874v1
+- Structured Reflection: https://www.alphaxiv.org/abs/2509.18847
+- Reflection pattern survey: https://toolhalla.ai/blog/reflection-pattern-ai-agents-2026
+- Embeddings: https://supermemory.ai/blog/best-open-source-embedding-models-benchmarked-and-ranked/ · https://llmwiki.hu/comparisons/embedding-models · https://www.localmalik.site/blog/local-rag-embeddings
+- Vector stores: https://www.recal.so/blog/local-vector-database-rag-tier-list-2026 · https://taku.ai/blog/chroma-alternatives · https://github.com/upayanghosh/synapse-oss/blob/HEAD/.planning/research/vector_db_benchmarks.md · https://d-central.tech/self-hosted-vector-databases/
+- Ollama constrained decoding: https://github.com/brady-ch/rlm/blob/HEAD/.planning/research/TOOL-CALLING-CONSTRAINED-DECODING.md · https://intelligibberish.com/articles/local-llm-structured-output-and-tool-use/
+- Small-model evidence (secondary): https://www.octaneural.com/research/small-language-models-ai-agents-2026-evidence · https://huggingface.co/datasets/Manojb/small-llm-tool-use-bench · https://github.com/ssimonsen0202/berserk_mcp/blob/HEAD/evals/model-eval-plan.md
+- Deterministic routing (practitioner): https://www.neurals.ca/deep-dive/algorithms/naive-bayes/ · https://hackernoon.com/i-fixed-voice-latency-by-routing-before-reasoning · https://blog.michaelsam94.com/agent-tool-selection-routing/
+- Skill-library scaling warning: https://www.hxallai.com/en/research/skill-libraries/
+- graph-tool-call: https://glama.ai/mcp/servers/SonAIengine/graph-tool-call
