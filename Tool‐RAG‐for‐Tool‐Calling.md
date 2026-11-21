@@ -185,7 +185,7 @@ User request
 
 The plan is implemented on branch `feat/tool-rag-local-efficiency` (PR [#93](https://github.com/PockPock9/PockPockAgent/pull/93), head `2a0c210`). It is **merged** (2026-11-17, squash merge; main head `2a0c210`).
 
-Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged.
+Since then: PR #94 (plan-and-sequence) and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) are merged and released in 0.2.4; the executor zero-tools bug (#92) is fixed in 0.2.5. **Validated live on 2026-11-21**, and the bugs found are fixed in PR #108 (including the planner timeout): see [[R&D Research|R-and-D-Research]] → Validation.
 
 **What shipped (Tool-RAG Phases 1–4):**
 
@@ -207,11 +207,16 @@ Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #
 
 The −36% token saving is below the plan's −50–80% target — because the registry has only 15 tools, so the full-schema baseline is already small; the saving grows as tools are added. The one real miss at @5 is scenarios-1000 #405 (a genuinely ambiguous single-page vs multi-page research request). Backend **334/334 tests pass** (re-run 2026-11-18); desktop **41/41 unit tests pass**. Full detail: `docs/features/tool-retrieval.md` in the repo.
 
-**Not verified live:**
+**Not verified live (as of PR #93 — see the 2026-11-21 update below):**
 
 - **Dense path untested** — `nomic-embed-text-v2-moe` is not installed; its Ollama pull fails at the manifest fetch on this VM, so the eval runs keyword-only and no dense numbers exist yet.
 - **`search_tools` hydration and compaction in a real agent run** — a full agent run on this VM is blocked by the known planner-timeout bug (out of scope for this implementation); needs Kan's PC or that fix.
 - **CI status on the new commit was not checked.**
+
+**Update 2026-11-21 (validated on the RTX 4070 SUPER PC):** the dense path is now measured —
+with `nomic-embed-text-v2-moe` installed, Recall@5 is **1.000** (keyword-only 0.992) at ~195 ms per
+query, above the 50 ms target. `search_tools` was called by the model in a real agent run. Compaction was
+not triggered by the short live tasks. See [[R&D Research|R-and-D-Research]] → Validation.
 
 ## Could not verify
 

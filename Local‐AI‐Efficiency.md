@@ -329,7 +329,7 @@ Tok/s is not the bottleneck in a long agent run. **Tokens per step × steps per 
 
 The efficiency plan's config wins are implemented on branch `feat/tool-rag-local-efficiency` (PR [#93](https://github.com/PockPock9/PockPockAgent/pull/93), head `2a0c210`). **Merged** 2026-11-17 (squash merge; main head `2a0c210`). The planner-timeout and executor zero-tools fixes were explicitly out of scope for this implementation.
 
-Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged.
+Since then: PR #94 (plan-and-sequence) and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) are merged and released in 0.2.4; the executor zero-tools bug (#92) is fixed in 0.2.5. **Validated live on 2026-11-21**, and the bugs found are fixed in PR #108 (including the planner timeout): see [[R&D Research|R-and-D-Research]] → Validation.
 
 **What shipped:**
 
@@ -341,7 +341,13 @@ Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #
 
 **Verification:** backend **433/433 tests pass** on main (re-run 2026-11-18; was 334/334 at PR #93); desktop typecheck clean, build succeeds, **41/41 unit tests pass**. Live gateway chat with real qwen3.5:2b: HTTP 200, non-empty reply ("The capital of France is Paris.", ~19 s on this CPU-only VM). Direct Ollama check of the small model: 9/9 tasks passed.
 
-**Not verified live:** the dense-embedding path (see [[Tool-RAG for Tool Calling|Tool-RAG-for-Tool-Calling]]); `search_tools` hydration and compaction in a real agent run (blocked by the planner-timeout bug); CI status on the new commit was not checked.
+**Update 2026-11-21:** validated live on the RTX 4070 SUPER PC. `think: false` works (non-empty
+replies). Two bugs fixed in PR #108: the context size changed between planner (8K) and tool calls
+(32K — Ollama's OpenAI-compatible endpoint ignores `num_ctx` and uses `OLLAMA_CONTEXT_LENGTH`), so one
+agent task reloaded the same model 2–3 times; and, with the router model missing, automatic routing
+fell back to an embedding model or an unloaded 27B. See [[R&D Research|R-and-D-Research]] → Validation.
+
+**Not verified live (as of PR #93):** the dense-embedding path (see [[Tool-RAG for Tool Calling|Tool-RAG-for-Tool-Calling]]); `search_tools` hydration and compaction in a real agent run (blocked by the planner-timeout bug); CI status on the new commit was not checked.
 
 ## Could not verify / open questions
 

@@ -29,6 +29,8 @@ Rule: a number isn't real for this machine until llama-bench says so here.
 
 Both research passes optimise inference — how fast and how smart the model runs. Neither touches the code problems already found in testing: **the planner timing out at 111 seconds**, and **the executor giving the model zero tools and then failing it for not calling one**. No inference speed, engine swap, or retrieval trick fixes those. They are PockPock bugs, and they have to be fixed in PockPock.
 
+**Update 2026-11-21:** both bugs are now fixed in PockPock itself — the executor zero-tools bug in 0.2.5 (#92), and the planner timeout in PR #108 (planner calls stream, so a slow model is no longer cut off at ~111 s).
+
 ## Review of the tool-RAG plan
 
 The stronger of the two plans — with its limits stated plainly.
@@ -70,6 +72,8 @@ No retrieval improvement fixes those. A perfect retriever still fails if the pla
 
 Both research plans share this blind spot — they improve the model and the context around it, not the broken code paths underneath.
 
+**Update 2026-11-21:** both bugs are now fixed in PockPock itself — the executor zero-tools bug in 0.2.5 (#92), and the planner timeout in PR #108 (planner calls stream, so a slow model is no longer cut off at ~111 s).
+
 ## Combined priority order — both plans together
 
 If both plans are worked as one programme, this is the order to do them in:
@@ -83,4 +87,4 @@ If both plans are worked as one programme, this is the order to do them in:
 
 PR #93 implements the `think: false` fix (priority item 1) and Tool-RAG Phases 1–4 (priority item 2) — see [[Local AI Efficiency|Local-AI-Efficiency]] and [[Tool-RAG for Tool Calling|Tool-RAG-for-Tool-Calling]] for the measured results. It is **merged** (2026-11-17, squash merge; main head `2a0c210`). The shared blind spot still stands: the planner 111-second timeout and the executor zero-tools bug were explicitly out of scope for that implementation and remain unfixed. Priority items 3 (measure Qwen3.6 on the real PC) and 4 (FreeToken / MTP as experiments) are still open.
 
-Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged.
+Since then: PR #94 (plan-and-sequence) and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) are merged and released in 0.2.4; the executor zero-tools bug (#92) is fixed in 0.2.5. **Validated live on 2026-11-21**, and the bugs found are fixed in PR #108 (including the planner timeout): see [[R&D Research|R-and-D-Research]] → Validation.

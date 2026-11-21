@@ -2,7 +2,7 @@
 
 This is the index for PockPock Agent's research-and-development work: deep research into running local AI efficiently on a consumer PC, into making a local agent pick the right tool without burning its whole context window on tool schemas, and into sequencing work so a small local model can execute it — a strong planner breaks a task into small sequential subtasks with checkable done-conditions, and the small model runs one step at a time.
 
-Hardware in scope throughout: **NVIDIA RTX 4070 12 GB VRAM, AMD Ryzen 7, 32 GB RAM, Windows with WSL2**. App in scope: PockPock Agent — Python FastAPI backend, Electron UI, local Ollama models, OpenClaw / NemoClaw agent modes, MCP servers, 40+ tools.
+Hardware in scope throughout: **NVIDIA RTX 4070 12 GB VRAM, AMD Ryzen 7, 32 GB RAM, Windows with WSL2** (the reference PC used for validation is an RTX 4070 SUPER 12 GB). App in scope: PockPock Agent — Python FastAPI backend, Electron UI, local Ollama models, OpenClaw / NemoClaw agent modes, MCP servers, 40+ tools.
 
 ## Pages
 
@@ -36,7 +36,35 @@ From [[Critical Review|Critical-Review]] — the order to work the two plans in 
 
 Both plans' code changes are implemented on branch `feat/tool-rag-local-efficiency` (PR [#93](https://github.com/PockPock9/PockPockAgent/pull/93), merged 2026-11-17 by squash merge; main head `2a0c210`): the `think: false` fix (priority item 1), Tool-RAG Phases 1–4 with the eval harness (priority item 2), model routing for simple tasks, longer Ollama keep-alive (30m) and larger default context (16K), and experiment scripts for FreeToken / MTP / MoE offloading on the RTX 4070 PC. Measured: backend 334/334 tests pass, desktop 41/41, eval Recall@5 0.992 on 131 cases (0.990 on the 97 real requests), schema tokens −36%. Not verified live: the dense-embedding path, `search_tools` hydration and compaction in a real agent run, and CI status on the new commit. **The shared blind spot still stands**: the planner 111-second timeout and the executor zero-tools bug were explicitly out of scope for this implementation and are still unfixed. Priority items 3 (measure Qwen3.6 on the real PC) and 4 (FreeToken / MTP experiments) remain open. Detail lives on the two plan pages.
 
-Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged.
+Since then: PR #94 (plan-and-sequence) and PR #95 (agentic Phase 1: eval harness, skill memory, verifier) are merged and released in 0.2.4; the executor zero-tools bug (#92) is fixed in 0.2.5. **Validated live on 2026-11-21**, and the bugs found are fixed in PR #108 (including the planner timeout): see [[R&D Research|R-and-D-Research]] → Validation.
+
+## Validation — 2026-11-21
+
+Every feature on these pages was checked on the reference PC (**RTX 4070 SUPER 12 GB**, Windows) with the
+real `qwen3.5:9b`, through a gateway and planner started from source, plus the unit tests and both evals.
+Bugs that only showed up live were fixed in PR [#108](https://github.com/PockPock9/PockPockAgent/pull/108).
+
+| Feature | In place | How it was checked | Result |
+|---|---|---|---|
+| `think: false` for Qwen 3.5 | Yes | Live chat with qwen3.5:9b | Non-empty reply in 6 s ✅ |
+| Simple-task routing, router default `qwen3.5:2b` | Yes | Live, with the router model **not installed** on this PC | **Bug fixed:** the fallback picked an embedding model (every chat failed first, ~20 s lost) or loaded the unloaded 27B. Now: chat models only, loaded model first; 1.5–3.8 s ✅ |
+| keep_alive 30m, `num_ctx` 16K | Yes | Ollama logs during a full agent task | **Bug fixed:** the same model loaded 2–3 times per task (8K planner, 32K tool calls — Ollama's `/v1` tool path ignores `num_ctx`). Now one load per task ✅ |
+| Tool-RAG retrieval (keyword) | Yes | `evaluate_tool_retrieval.py` | Recall@5 0.992, schema tokens −36% (matches PR #93) ✅ |
+| Tool-RAG dense path | Yes | Installed `nomic-embed-text-v2-moe`, eval `--embed` | **First measurement:** Recall@5 **1.000**; latency ~195 ms/query (above the 50 ms target) ✅ |
+| `search_tools` hydration | Yes | Live agent run | Called by the model in a real run ✅ (first live use) |
+| Context compaction (75% of 32K) | Yes | Unit tests | Not triggered by the short live tasks — still unverified live |
+| Planner timeout (~111 s) | — | Code reading + tests | **Fixed:** planner calls stream; 240 s silence / 600 s per call (900 s large) |
+| Plan review (critic) | Yes | Live | **Bug fixed:** a loosely written verdict or revision failed the whole plan (502). Now shown unreviewed/unrevised with findings |
+| Full agent run | Yes | Live, approvals pressed like a user | 3 of the last 4 runs passed (12–31 s); the failure (a "read it back" check with no read tool) is fixed |
+| Plan-and-sequence | Yes | Live through `/api/agents/plan-sequence` + `run-sequence` | **4 bugs fixed** (5-step minimum, wrong artifact tool, task-folder checks, no read-then-write). Then **3 of 3 runs completed**, 12–16 s |
+| Agent eval harness | Yes | `run_agent_eval.py` | Stub executor 19/19. **First real-model run:** qwen3.5:9b pass@1 **0.895** (17 of 19, ~9 s and ~4,800 tokens per task); the 2 misses left values out of a summary and a budget (model quality, not harness bugs) |
+| Skill memory | Yes (off by default) | Unit tests | Behind `POCKPOCK_SKILLS_ENABLED` |
+| External verifier service (:8775) | Standalone | Code reading | Started only by `pockpock.py`; the desktop app and gateway do not use it yet |
+| FreeToken / MTP / MoE offload | Scripts only | — | Experiments in `docs/experiments/`, not part of the app; not run |
+
+**Still open:** measuring Qwen3.6-35B-A3B on this PC (priority item 3), the FreeToken/MTP experiments
+(item 4), compaction in a long live run, and the verifier service wired into real runs. The live checks are
+one small task per path on one model — working paths, not success-rate measurements.
 
 ## Source reports
 
@@ -52,3 +80,5 @@ Since then: PR #94 (plan-and-sequence) is merged (main head `ba42e61`), and PR #
 ## What neither plan fixes
 
 Both research passes optimise inference — how fast and how smart the model runs. Neither touches the code problems already found in testing: the planner timing out at 111 seconds, and the executor giving the model zero tools and then failing it for not calling one. No inference speed, engine swap, or retrieval trick fixes those. They are PockPock bugs, and they have to be fixed in PockPock.
+
+**Update 2026-11-21:** both bugs are now fixed in PockPock itself — the executor zero-tools bug in 0.2.5 (#92), and the planner timeout in PR #108 (planner calls stream, so a slow model is no longer cut off at ~111 s).

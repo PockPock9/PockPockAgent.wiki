@@ -6,6 +6,8 @@ Scope: PockPock Agent — Python FastAPI backend, Electron UI, local Ollama mode
 
 This design builds on the other two R&D pages: [[Local AI Efficiency|Local-AI-Efficiency]] (model routing, `think: false`, prefix caching, the Qwen3.6-35B-A3B / Qwen3.5-9B model picks) and [[Tool-RAG for Tool Calling|Tool-RAG-for-Tool-Calling]] (progressive disclosure, hybrid retrieval, top 5–8 tools per turn). It does not replace either of them — it is the sequencing layer that sits on top of both.
 
+**Validated live 2026-11-21** with qwen3.5:9b as planner and executor: four bugs fixed in PR #108 (5-step minimum → 2–15, wrong artifact tool pinned, task-folder checks, no read-then-write within a step); then 3 of 3 runs completed in 12–16 s. See [[R&D Research|R-and-D-Research]] → Validation.
+
 **Implementation status:** PR #94 (plan-and-sequence execution — schema, verifier, runner, routing, gateway, OpenClaw subtask mode) is **merged** (main head `ba42e61`). PR #95 (agentic Phase 1: eval harness, skill memory, verifier) is open, not merged. P1 measured max step prompt **390 tokens** and max capsule **109 tokens** — see the P1 gate below.
 
 ## The problem, in numbers
@@ -120,7 +122,7 @@ The saving is not just tokens — it is that each call is within what a 2B–9B 
 
 ## What this design does not fix
 
-- **The planner 111-second timeout and the executor zero-tools bug.** Both are PockPock code bugs (see [[Critical Review|Critical-Review]]). Plan-and-sequence *depends* on the planner returning and on the executor receiving tools — it assumes those paths work. It does not repair them.
+- **The planner 111-second timeout and the executor zero-tools bug.** (Both fixed since: zero-tools in 0.2.5, the timeout in PR #108.) Both are PockPock code bugs (see [[Critical Review|Critical-Review]]). Plan-and-sequence *depends* on the planner returning and on the executor receiving tools — it assumes those paths work. It does not repair them.
 - **Model quality.** A 2B executor is still a 2B model. Sequencing makes its job easier; it does not make it smarter. Steps that genuinely need reasoning belong in the plan (planner) or in a bigger executor model, not forced onto the small one.
 
 ## Gated build sequence
