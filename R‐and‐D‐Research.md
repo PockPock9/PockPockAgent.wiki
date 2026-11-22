@@ -46,13 +46,13 @@ Bugs that only showed up live were fixed in PR [#108](https://github.com/PockPoc
 
 | Feature | In place | How it was checked | Result |
 |---|---|---|---|
-| `think: false` for Qwen 3.5 | Yes | Live chat with qwen3.5:9b | Non-empty reply in 6 s ✅ |
+| `think: false` for Qwen 3.5 | Yes | Live chat with qwen3.5:9b; then tool-call turns measured directly | Chat: non-empty reply in 6 s ✅. **Bug fixed (round 2):** tool-call turns go through Ollama's `/v1`, which **ignores `think: false`**, so every agent tool step thought first (a 9B tool call 4.6 s / 250 tokens vs 1.5 s / 83). Now also sends `reasoning_effort: "none"`; mean time to the tool call 1.50 → 0.61 s ✅ |
 | Simple-task routing, router default `qwen3.5:2b` | Yes | Live, with the router model **not installed** on this PC | **Bug fixed:** the fallback picked an embedding model (every chat failed first, ~20 s lost) or loaded the unloaded 27B. Now: chat models only, loaded model first; 1.5–3.8 s ✅ |
 | keep_alive 30m, `num_ctx` 16K | Yes | Ollama logs during a full agent task | **Bug fixed:** the same model loaded 2–3 times per task (8K planner, 32K tool calls — Ollama's `/v1` tool path ignores `num_ctx`). Now one load per task ✅ |
 | Tool-RAG retrieval (keyword) | Yes | `evaluate_tool_retrieval.py` | Recall@5 0.992, schema tokens −36% (matches PR #93) ✅ |
 | Tool-RAG dense path | Yes | Installed `nomic-embed-text-v2-moe`, eval `--embed` | **First measurement:** Recall@5 **1.000**; latency ~195 ms/query (above the 50 ms target) ✅ |
 | `search_tools` hydration | Yes | Live agent run | Called by the model in a real run ✅ (first live use) |
-| Context compaction (75% of 32K) | Yes | Unit tests | Not triggered by the short live tasks — still unverified live |
+| Context compaction (75% of 32K) | Yes | Live: an agent task reading ten 11.7 KB files (~29K tokens) from an open folder; a 122K-character chat | **3 bugs fixed:** the plan gave no read tool for "read the files in this folder"; pruned results became a bare stub and the model **invented 2 of 10 values**; reading back the saved file failed and stopped the run. After the fixes compaction triggered every run (~32K → ~12.6K tokens) and **4 of 4 runs were 10/10 correct**. Chat compaction kept a first-message fact ✅ |
 | Planner timeout (~111 s) | — | Code reading + tests | **Fixed:** planner calls stream; 240 s silence / 600 s per call (900 s large) |
 | Plan review (critic) | Yes | Live | **Bug fixed:** a loosely written verdict or revision failed the whole plan (502). Now shown unreviewed/unrevised with findings |
 | Full agent run | Yes | Live, approvals pressed like a user | 3 of the last 4 runs passed (12–31 s); the failure (a "read it back" check with no read tool) is fixed |
@@ -60,11 +60,14 @@ Bugs that only showed up live were fixed in PR [#108](https://github.com/PockPoc
 | Agent eval harness | Yes | `run_agent_eval.py` | Stub executor 19/19. **First real-model run:** qwen3.5:9b pass@1 **0.895** (17 of 19, ~9 s and ~4,800 tokens per task); the 2 misses left values out of a summary and a budget (model quality, not harness bugs) |
 | Skill memory | Yes (off by default) | Unit tests | Behind `POCKPOCK_SKILLS_ENABLED` |
 | External verifier service (:8775) | Standalone | Code reading | Started only by `pockpock.py`; the desktop app and gateway do not use it yet |
-| FreeToken / MTP / MoE offload | Scripts only | — | Experiments in `docs/experiments/`, not part of the app; not run |
+| Qwen3.6-35B-A3B (priority item 3) | Ollama `qwen3.6:35b-a3b` (22 GB) | Measured through Ollama + live PockPock runs | 61% CPU / 39% GPU; decode **66.5 tok/s**, 9/9 tool calls. **Bug fixed:** `qwen3.6` was not recognised as a thinking model (empty chat replies). Works in PockPock, but a 10-file agent task took **326 s vs 34 s** on the 9B: fine for chat, too slow as the default agent model on this PC |
+| MTP speculative decoding (item 4) | Built into Ollama's Qwen3.6 | A/B with `draft_num_predict` 2 vs 0, same weights | **+38% decode** (48.3 → 66.5 tok/s), tool calls 9/9 both ways; output not bit-exact between on and off ✅ |
+| FreeToken / llama-server `--n-cpu-moe` (item 4) | Scripts only | — | **Not run:** both need WSL2 changes (28 GB cap, `wsl --shutdown` stopping Docker and NemoClaw, CUDA 13), and the app cannot use FreeToken today |
 
-**Still open:** measuring Qwen3.6-35B-A3B on this PC (priority item 3), the FreeToken/MTP experiments
-(item 4), compaction in a long live run, and the verifier service wired into real runs. The live checks are
-one small task per path on one model — working paths, not success-rate measurements.
+**Still open:** FreeToken and llama-server `--n-cpu-moe` (need WSL2 changes), and the verifier service
+wired into real runs. Results of the second round (compaction, Qwen3.6, MTP) are in
+`docs/experiments/README.md` and PR [#108](https://github.com/PockPock9/PockPockAgent/pull/108). The live checks
+are a few small tasks per path — working paths, not success-rate measurements.
 
 ## Source reports
 
