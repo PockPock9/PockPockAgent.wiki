@@ -4,14 +4,29 @@ Shortcuts use **Ctrl** on Windows and **⌘** on a Mac.
 
 | Shortcut | Action |
 |---|---|
-| Ctrl/⌘ + N | New chat |
-| Ctrl/⌘ + B | Show or hide the chat list |
+| Ctrl/⌘ + K | Find any task, page, setting or theme |
+| Ctrl/⌘ + N | New task |
+| Ctrl/⌘ + B | Show or hide the task list |
 | Ctrl/⌘ + J | Show or hide the terminal |
-| Ctrl/⌘ + Shift + E | Show or hide the Files panel |
+| Ctrl/⌘ + Shift + E | Show or hide the Inspector |
 
-## Modes
+## The window
 
-Pick a mode in the composer's mode picker.
+![Agent Studio: task list, a task with its run bar, and the Inspector](images/home.png)
+
+- **Rail** (far left): **Tasks**, **Workshop** (skills, MCP servers, connectors, browser recipes, research, models, memory, services, maintenance, activity), **Activity**, **Services** and **Settings**. A dot shows when something needs you.
+- **Task list**: **Needs you** (a plan or approval is waiting), **Running**, then today and earlier. Each task says its engine, its state and how long it has run.
+- **Run bar** (above the task): the phases **Understand → Plan → Act → Verify**, what is happening now, **Signal** (how long since the agent last sent anything) and the elapsed time.
+  - With PockPock Agent it shows **Step 3 of 5** when the agent says which plan step it is on.
+  - After 10 seconds with nothing new it says so and offers **Keep waiting**, **Use *a smaller model*** or **Stop**. Nothing ever just looks frozen.
+  - Waiting for you: a solid bar and **Review**, which jumps to the card.
+  - Failed: what happened, what was kept, and **Retry**, **Open Services** or **Report**.
+- **Inspector** (right): the engine and model, **Context used** (how full the model's memory is), the permission, the task folder and the files the task read, changed or created. Its **Files** tab shows the open folder and **Terminal** opens the terminal.
+- **Notifications** (bottom right): an update that is ready, the gateway stopped or Ollama not running, and a watched page that changed.
+
+## Engines
+
+Pick an engine in the composer's engine picker.
 
 ### Chat
 
@@ -19,9 +34,11 @@ A direct answer with no tools. **Smart route** lets the Smart Router choose a mo
 
 ### PockPock Agent
 
-1. Describe the task. The planner writes a plan, success checks and the files it will deliver; a reviewer checks the plan.
-2. **Approve and run**, **Edit plan**, or **Decline**. Nothing runs before you approve.
+1. Describe the task. The planner writes a plan, success checks and the files it will deliver; a reviewer checks the plan, and PockPock checks it against the folder and your permission (**Files found**, **Tools allowed**, **Nothing unclear**) before you see it.
+2. If the plan has a question, answer it with one click (or type an answer) and the task is planned again with it. **Edit plan** lets you change, reorder, remove or add steps. Then **Approve and run**, or **Decline**. Nothing runs before you approve.
 3. The agent works in a task folder: the folder you opened, or a new temporary one. You see each step, files it changed, sources it read, and files it produced.
+4. While it works, the composer becomes a **note** box: what you type is given to the agent at its next step.
+5. If a step fails, the card says what was kept and offers **Retry from step N**: a new task that skips the steps already done.
 
 How a task runs:
 
@@ -35,25 +52,29 @@ flowchart TD
   you -- "Approve and run" --> work["Agent works in the task folder<br/>with its tools"]
   work --> change{"Does a change need approval?"}
   change -- "No: allowed by the permission mode" --> apply["Change applied"]
-  change -- "Yes" --> card{"Allow once or Deny"}
-  card -- "Allow once" --> apply
+  change -- "Yes" --> card{"Allow once, Allow for this task, or Deny"}
+  card -- "Allow once or for this task" --> apply
   card -- "Deny" --> skip["Change skipped and reported"] --> work
   apply --> check["Validator checks the workspace<br/>and the success checks"]
   check -- "Issues found" --> work
   check -- "Passes" --> done["Result: changed files, sources<br/>and delivered files"]
 ```
 
-**1. Review the plan.** The plan card shows the steps, success checks, delivered files, task folder and the reviewer's verdict.
+**1. Review the plan.** The plan card shows the checks it passed, the steps, success checks, delivered files, task folder, the reviewer's verdict, and any question with answer buttons.
 
-![Plan card with Approve and run, Edit plan and Decline](images/agent-plan.png)
+![Plan card: plan checks, a question with answer buttons, steps and success checks](images/agent-plan.png)
 
-**2. Approve changes.** With **Auto-review**, each file change shows its diff first.
+**2. Follow it.** The run bar shows the phase and **Step 2 of 4**, the plan card marks that step **Now**, and the Inspector shows the context used and the files read.
 
-![Approval card showing the diff of a new file](images/agent-approval.png)
+![A running task: Step 2 of 4 in the run bar, the current step marked Now, and the note box under it](images/working.png)
 
-**3. Check the result.** The agent validates its work and lists what it changed and delivered.
+**3. Approve changes.** With **Auto-review**, each file change shows its diff first. **Allow for this task** allows that kind of change for the rest of the task.
 
-![Finished task with validation results and the changed file](images/agent-done.png)
+![Approval card with the diff of a new file and Allow once, Allow for this task and Deny](images/agent-approval.png)
+
+**4. Check the result.** The agent checks its work against the success checks and lists what it changed and delivered.
+
+![Finished task: the approval allowed for this task, the answer and the timing](images/agent-done.png)
 
 Permissions:
 
@@ -91,7 +112,7 @@ OpenClaw inside a sandbox (WSL on Windows, Docker on a Mac). It cannot see your 
 
 ## Timing
 
-Every reply shows where its time went, to a tenth of a second:
+The run bar shows the elapsed time and how long since the agent last sent anything. Every reply also shows where its time went, to a tenth of a second:
 
 ![Working: the bolt of the PockPock mark pulses next to "Planning and reviewing the task" with a timer, and a bar sweeps in the composer](images/working.png)
 
@@ -128,13 +149,23 @@ Every theme meets WCAG AA contrast for text, buttons, borders, status colours, c
 
 ## Approvals
 
-Approval cards show the exact command, file path and diff, or web address, with **Allow once** and **Deny**.
+Approval cards show the exact command, file path and diff, or web address, with **Allow once**, **Allow for this task** and **Deny**. **Allow for this task** allows the same kind of action for the rest of the task: any file change, the same browser action, or in OpenClaw the same command or tool.
 
 ## Files and terminal
 
-- **Files** (right) shows the open folder. Attach a file to your next message, open it, or show it in Explorer/Finder. Use the folder button in the title bar to open a folder.
-- **Terminal** (bottom) is PowerShell on Windows and your login shell (zsh) on a Mac, in the open folder.
+- **Files** (Inspector → **Files**) shows the open folder. Attach a file to your next message, open it, or show it in Explorer/Finder. Use **Open folder** above the composer to open a folder.
+- **Terminal** (under the composer, **Ctrl/⌘ + J**) is PowerShell on Windows and your login shell (zsh) on a Mac, in the open folder.
 - Attach documents or images with the **+** button or by dragging them onto the chat.
+
+## Watching pages for changes
+
+Sources a PockPock Agent task read are listed under its reply. **Save** keeps a copy with the task; **Check for changes** reads the page again now. Turn on **Watch for changes** and PockPock reads that page again every 6 hours while it runs, and tells you when its text changed.
+
+![Workshop → Research: two watched pages, one marked Changed, with Check now, Mark as seen and Stop watching](images/research-watch.png)
+
+- Watching is off unless you turn it on for a page, and only happens while **Allow reading public websites** is on (**Workshop → Research**).
+- **Workshop → Research** lists watched pages with when they were checked and will be checked next, a **Changed** badge, and **Check now**, **Mark as seen** and **Stop watching**.
+- Each new version is kept with its task. Up to 50 pages can be watched.
 
 ## Skills and MCP servers
 
@@ -151,6 +182,6 @@ Paste a GitHub link to a skill or an MCP server in the composer, or add it on th
 | Cloud models | Connect NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio (see [[Cloud models|Cloud-Models]]) |
 | Maintenance | Reports you saved with the **Report** button, and the Maintenance Manager (see [[Reports and Maintenance|Reports-and-Maintenance]]) |
 | Memory | Review and delete learned preferences |
-| Research | Allow or block agent access to named public websites |
+| Research | Allow or block agent access to named public websites, and the pages you watch for changes |
 | Services | Start, stop and inspect every background service (see [[Services]]) |
-| Settings | Startup options, Run setup |
+| Settings | Theme, Smart Router, Ollama and services, OpenClaw, NemoClaw, updates, Run setup |

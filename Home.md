@@ -4,9 +4,9 @@
 
 PockPock Agent is a local-first AI agent desktop app for **Windows** and **macOS**. Everything runs on your own computer: the models (through [Ollama](https://ollama.com)), the agents, and every service they need. Nothing is sent to a cloud model.
 
-It is laid out like a code-editor agent: chats on the left, the conversation in the middle, the open folder's files on the right, and a terminal at the bottom.
+Since 0.2.7 the window is **Agent Studio**: an icon rail and your tasks on the left, the task in the middle with a **run bar** that always says what the agent is doing, and an **Inspector** on the right with the model, the context used and the files the task touched.
 
-![The PockPock Agent window: chats, conversation, files and status bar](images/home.png)
+![Agent Studio: the task list, a finished research task with its run bar and sources, the Inspector, and a notification that a watched page changed](images/home.png)
 
 ## What you can do with it
 
@@ -56,7 +56,7 @@ More in [[Architecture]].
 ## Start here
 
 - [[Installation]]: download, what setup installs, requirements, first launch on a Mac.
-- [[Using PockPock Agent|Using-PockPock-Agent]]: modes, approvals, permissions, files, terminal, skills and MCP servers.
+- [[Using PockPock Agent|Using-PockPock-Agent]]: the window, engines, plans, approvals, permissions, watching pages, files, terminal, skills and MCP servers.
 - [[OpenClaw examples|OpenClaw-Examples]]: prompts to try with the OpenClaw engine.
 - [[Connectors]]: connect GitHub, email, Telegram, Slack, Discord and Notion so the agent can use them.
 - [[Cloud models|Cloud-Models]]: use models from NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio.

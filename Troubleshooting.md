@@ -9,7 +9,9 @@
 | Status bar says a service is stopped | **Services** → **Start**, or **Start all**. Its log is one click away. |
 | Chat or PockPock Agent does not answer | Ollama and the gateway must run (**Services**) and the Smart Router must be on (**Settings**). |
 | PockPock Agent: "The planner model failed" | The planning model did not answer in time or Ollama returned an error. Pick a smaller model, or wait for a large one to load. Check Ollama's log. |
-| An agent looks stuck on "Agent reasoning…" | A large model is working slowly (each step can take 10–50 s on a model bigger than your video memory). Use `qwen3.5:9b` for speed. |
+| An agent looks stuck | The run bar's **Signal** says how long since it last sent anything. After 10 s it explains why (often a model loading, or a large model working slowly: each step can take 10–50 s on a model bigger than your video memory) and offers **Keep waiting**, **Use *a smaller model*** or **Stop**. Use `qwen3.5:9b` for speed. |
+| "The PockPock gateway is stopped" or "Ollama is not running" in the corner | Press **Open Services** on the notification and start it. |
+| A watched page is never checked | Watching only works while **Workshop → Research → Allow reading public websites** is on. The Research page says when checks are paused. |
 | "OpenClaw is not ready" | **Services** → OpenClaw gateway → **Start**. On Windows, start it from the app or PowerShell, never from Git Bash. |
 | NemoClaw does not start | Docker Desktop must run. Start it, then **Services** → NemoClaw → **Start**; check its log. |
 | "Another chat is still working" | One turn runs at a time. Wait, or press Stop in that chat. |

@@ -10,7 +10,7 @@ Supported services: **NVIDIA NIM** (build.nvidia.com), **OpenRouter**, and **Ali
 
 ## Connect a service
 
-1. Open **Cloud models** in the sidebar and paste your API key (for Alibaba, choose the region the key belongs to). **Get a key** opens the service's key page.
+1. Open **Workshop → Cloud models** and paste your API key (for Alibaba, choose the region the key belongs to). **Get a key** opens the service's key page.
 2. Press **Connect**. PockPock checks the key with the service and saves it encrypted on this PC. A refused key is not saved.
 3. **Choose models** opens a searchable list of the service's chat models; tick the ones you want (up to 40 per service).
 4. Open a chat's model menu. Cloud models are listed under **Cloud models · sent to the provider**.

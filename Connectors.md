@@ -1,6 +1,6 @@
 # Connectors
 
-Connectors link PockPock to the apps you use, so the agent can read from them and act in them for you. Open **Connectors** in the sidebar.
+Connectors link PockPock to the apps you use, so the agent can read from them and act in them for you. Open **Workshop → Connectors**.
 
 ![The Connectors page](images/connectors.png)
 
