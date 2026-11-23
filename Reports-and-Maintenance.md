@@ -6,7 +6,7 @@ When a reply hangs, fails or gets something wrong, you can report it. PockPock k
 
 Under every assistant reply is a **Report** button (the flag next to **Copy reply**).
 
-![The Report dialog under a reply that failed](images/report-dialog.png)
+![The Report dialog under a reply](images/report-dialog.png)
 
 1. Choose what went wrong: **It hung or never finished**, **It failed**, **The result was wrong**, or **Something else**.
 2. Optionally describe what happened and what you expected.
@@ -19,7 +19,7 @@ The **Maintenance** page lists your reports. Open one to correct its category or
 
 The Manager takes a report, finds the cause in its own copy of the PockPock code, writes a fix **with a documentation update**, runs the checks, and shows you the change. It opens a **draft** pull request only after you press **Approve**. The project owner then reviews the pull request.
 
-![Maintenance: choose PockPock itself, Claude Code or GitHub Copilot](images/maintenance-setup.png)
+![Maintenance Manager setup: PockPock itself, Claude Code, OpenAI Codex or GitHub Copilot](images/maintenance-setup.png)
 
 Set it up once, in three steps:
 
