@@ -38,6 +38,7 @@ flowchart LR
 | `backend/projects/planner/`, `validator/`, `run_store/`, `browser_automation/` | The separate backend services |
 | `backend/projects/openclaw_bridge/`, `nemoclaw_bridge/` | Bridges to the two OpenClaw engines |
 | `backend/projects/agent_extensions/` | Skills and MCP servers from a link, with approval |
+| `backend/projects/mcp_hub/` | Local MCP (port 8776): runs the MCP servers added in PockPock and serves each to the agents at `/mcp/<name>` |
 | `backend/projects/model_router/` | Provider-neutral model calls (Ollama today) |
 
 ## Key decisions

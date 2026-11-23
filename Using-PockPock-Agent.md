@@ -171,6 +171,16 @@ Sources a PockPock Agent task read are listed under its reply. **Save** keeps a 
 
 Paste a GitHub link to a skill or an MCP server in the composer, or add it on the **Skills** / **MCP servers** page. PockPock shows the source, commit and exact command, and installs only after you approve. Switch any of them off without removing it. Skills and MCP servers are third-party code: PockPock shows what it installs but does not review it.
 
+### Local MCP
+
+MCP servers you add run in **Local MCP**, a PockPock service on the **Services** page (since 0.2.9). Each server starts the first time an agent uses it and is then shared; one that crashes is started again. Their keys are kept by PockPock (encrypted on Windows) instead of in OpenClaw's settings. OpenClaw uses these servers today; PockPock Agent and NemoClaw are planned next.
+
+![The MCP servers page with two servers running in Local MCP](images/mcp-servers.png)
+
+On **Workshop → MCP servers** each server shows its state: **Running · N tools**, **Starts when used**, **Error** (with the reason), or **Local MCP stopped**. **Log** shows what the server printed; **Restart** starts it again now. Servers you added before 0.2.9 move into Local MCP by themselves when PockPock starts. Servers added outside PockPock, and servers using the older SSE connection, stay with OpenClaw.
+
+If adding a server says **Local MCP is not running**, start **Local MCP** on the **Services** page. Developer details: [Local MCP](https://github.com/PockPock9/PockPockAgent/blob/main/docs/features/local-mcp.md).
+
 ## Other pages
 
 | Page | Purpose |
@@ -179,7 +189,7 @@ Paste a GitHub link to a skill or an MCP server in the composer, or add it on th
 | Activity | Which model handled each request and how long it took (no prompt text is stored) |
 | Connectors | Connect GitHub, email, Telegram, Slack, Discord and Notion (see [[Connectors]]) |
 | Models | Switch local models on or off |
-| Cloud models | Connect NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio (see [[Cloud models|Cloud-Models]]) |
+| Cloud models | Connect NVIDIA NIM, OpenAI, Claude (Anthropic) or Alibaba Cloud Model Studio (see [[Cloud models|Cloud-Models]]) |
 | Maintenance | Reports you saved with the **Report** button, and the Maintenance Manager (see [[Reports and Maintenance|Reports-and-Maintenance]]) |
 | Memory | Review and delete learned preferences |
 | Research | Allow or block agent access to named public websites, and the pages you watch for changes |

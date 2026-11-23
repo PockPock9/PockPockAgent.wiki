@@ -59,7 +59,7 @@ More in [[Architecture]].
 - [[Using PockPock Agent|Using-PockPock-Agent]]: the window, engines, plans, approvals, permissions, watching pages, files, terminal, skills and MCP servers.
 - [[OpenClaw examples|OpenClaw-Examples]]: prompts to try with the OpenClaw engine.
 - [[Connectors]]: connect GitHub, email, Telegram, Slack, Discord and Notion so the agent can use them.
-- [[Cloud models|Cloud-Models]]: use models from NVIDIA NIM, OpenRouter or Alibaba Cloud Model Studio.
+- [[Cloud models|Cloud-Models]]: use models from NVIDIA NIM, OpenAI, Claude (Anthropic) or Alibaba Cloud Model Studio.
 - [[Reports and Maintenance|Reports-and-Maintenance]]: report a reply that went wrong and let PockPock fix itself, with your approval.
 - [[Services]]: what runs in the background and how to control it.
 - [[Troubleshooting]]: common problems and fixes.

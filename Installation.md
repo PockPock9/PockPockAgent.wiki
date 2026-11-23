@@ -109,6 +109,7 @@ Version 0.1.0 cannot update itself: download the newest version once from the li
 | PockPock's own Python and Node.js | `%LOCALAPPDATA%\PockPock\runtime` | `~/Library/Application Support/PockPock/runtime` |
 | Agent task folders | `%USERPROFILE%\PockPock AI Tasks` | `~/PockPock AI Tasks` |
 | Models | `%USERPROFILE%\.ollama` | `~/.ollama` |
-| OpenClaw config, skills, MCP servers | `%USERPROFILE%\.openclaw` | `~/.openclaw` |
+| OpenClaw config and skills | `%USERPROFILE%\.openclaw` | `~/.openclaw` |
+| MCP servers you added, with their keys (Local MCP) | `%LOCALAPPDATA%\PockPock\mcp-hub` | `~/Library/Application Support/PockPock/mcp-hub` |
 
 Uninstalling the app keeps this data; delete the folders to remove it.
