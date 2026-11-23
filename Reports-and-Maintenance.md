@@ -34,5 +34,5 @@ Then press **Fix with…** on a report, or switch on **Keep fixing reports autom
 ## Good to know
 
 - A fix is shown only when the checks pass and the documentation was updated. If the AI stopped early (for example a usage limit), the fix carries a warning.
-- Claude Code and GitHub Copilot send the report, the parts of the code they read and their changes to Anthropic or GitHub. Setup says so before you choose them.
+- Claude Code, OpenAI Codex and GitHub Copilot send the report, the parts of the code they read and their changes to Anthropic, OpenAI or GitHub, and are used only after you connect them in PockPock. Setup says so before you choose them.
 - Details for developers: [Problem reports and Maintenance](https://github.com/PockPock9/PockPockAgent/blob/main/docs/features/maintenance.md).
